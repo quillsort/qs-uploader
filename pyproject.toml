@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qs-uploader"
+dynamic = ["version"]
+description = "Push collections and EDRM XML load files into Quillsort matters"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+qs-upload = "qs_uploader.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "qs_uploader.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

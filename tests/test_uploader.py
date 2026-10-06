@@ -1,0 +1,42 @@
+import io
+import json
+import unittest
+import urllib.error
+from unittest import mock
+
+from qs_uploader import cli
+from qs_uploader.api import Api, UploadError
+
+
+class FakeResponse(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def ok(body):
+    return FakeResponse(json.dumps(body).encode())
+
+
+class ApiTest(unittest.TestCase):
+    def test_collect_posts_json_with_bearer_key(self):
+        with mock.patch("urllib.request.urlopen", return_value=ok({"job_id": "job_a", "status": "queued"})) as u:
+            job = Api("https://api.example.test/v2", "k1").collect(7, "https://files.example.com/s/x", "A. Lee")
+        req = u.call_args[0][0]
+        self.assertEqual(job["job_id"], "job_a")
+        self.assertEqual(req.full_url, "https://api.example.test/v2/matters/7/collections")
+        self.assertEqual(req.get_header("Authorization"), "Bearer k1")
+        self.assertEqual(json.loads(req.data), {"source_url": "https://files.example.com/s/x", "custodian": "A. Lee"})
+
+    def test_api_errors_are_reported(self):
+        err = urllib.error.HTTPError("u", 401, "Unauthorized", {}, io.BytesIO(b'{"error":{"code":"unauthorized","message":"Invalid API key."}}'))
+        with mock.patch("urllib.request.urlopen", side_effect=err):
+            with self.assertRaises(UploadError) as e:
+                Api("https://api.example.test/v2", "bad").collect(1, "https://files.example.com/s/x")
+        self.assertEqual(e.exception.code, "unauthorized")
+
+
+if __name__ == "__main__":
+    unittest.main()
