@@ -42,6 +42,9 @@ class Api:
             body["custodian"] = custodian
         return self._call("POST", f"/matters/{matter}/collections", json.dumps(body).encode())
 
+    def import_load_file(self, matter: int, xml: bytes) -> dict:
+        return self._call("POST", f"/matters/{matter}/imports", xml, "application/xml")
+
 
 def _error(e: urllib.error.HTTPError) -> UploadError:
     try:

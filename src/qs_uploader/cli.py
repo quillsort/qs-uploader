@@ -21,11 +21,17 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("url")
     c.add_argument("--custodian")
 
+    i = sub.add_parser("import", help="import an EDRM XML load file into a matter")
+    i.add_argument("matter", type=int)
+    i.add_argument("file", type=Path)
+
     args = p.parse_args(argv)
     try:
         api = Api(*_settings(load()))
         if args.command == "collect":
             job = api.collect(args.matter, args.url, args.custodian)
+        elif args.command == "import":
+            job = api.import_load_file(args.matter, args.file.read_bytes())
         _print(job)
     except (ConfigError, UploadError, OSError) as e:
         print(f"qs-upload: {e}", file=sys.stderr)
