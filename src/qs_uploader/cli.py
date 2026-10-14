@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from pathlib import Path
 
 from . import __version__
@@ -20,10 +21,15 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("matter", type=int)
     c.add_argument("url")
     c.add_argument("--custodian")
+    c.add_argument("--wait", action="store_true", help="wait for the collection job to finish")
 
     i = sub.add_parser("import", help="import an EDRM XML load file into a matter")
     i.add_argument("matter", type=int)
     i.add_argument("file", type=Path)
+    i.add_argument("--wait", action="store_true", help="wait for the import job to finish")
+
+    s = sub.add_parser("status", help="show a job")
+    s.add_argument("job_id")
 
     args = p.parse_args(argv)
     try:
@@ -32,7 +38,11 @@ def main(argv: list[str] | None = None) -> int:
             job = api.collect(args.matter, args.url, args.custodian)
         elif args.command == "import":
             job = api.import_load_file(args.matter, args.file.read_bytes())
+        else:
+            job = api.job(args.job_id)
         _print(job)
+        if getattr(args, "wait", False):
+            _print(_wait(api, job["job_id"]))
     except (ConfigError, UploadError, OSError) as e:
         print(f"qs-upload: {e}", file=sys.stderr)
         return 1
@@ -49,6 +59,15 @@ def _print(job: dict) -> None:
     if job.get("progress") is not None:
         line += f"  {job['progress']}%"
     print(line)
+
+
+def _wait(api: Api, job_id: str) -> dict:
+    while True:
+        time.sleep(15)
+        job = api.job(job_id)
+        if job["status"] in ("completed", "failed"):
+            return job
+        _print(job)
 
 
 if __name__ == "__main__":

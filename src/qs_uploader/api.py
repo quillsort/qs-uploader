@@ -45,6 +45,9 @@ class Api:
     def import_load_file(self, matter: int, xml: bytes) -> dict:
         return self._call("POST", f"/matters/{matter}/imports", xml, "application/xml")
 
+    def job(self, job_id: str) -> dict:
+        return self._call("GET", f"/jobs/{job_id}")
+
 
 def _error(e: urllib.error.HTTPError) -> UploadError:
     try:
