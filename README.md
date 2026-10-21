@@ -15,6 +15,11 @@ qs-upload import 10482 VOL001.xml --wait
 qs-upload status job_...
 ```
 
+## Environments
+
+Settings live in `config/<env>.toml` and `--env` picks one (default `staging`). A config can hold the
+key in `api_key` or name an environment variable in `api_key_env`.
+
 Rate-limited requests (`429`) are retried after the time in `Retry-After`. Jobs are polled every 15 s.
 
 ## License

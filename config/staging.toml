@@ -1,0 +1,4 @@
+# Collections and imports are only on staging until they ship.
+api_base = "https://api-staging.quillsort.com/v2"
+api_key = "qs_stg_jdvrx272nedu7qjk6bmeaqix6aqn52bvcbbq"
+timeout = 60
