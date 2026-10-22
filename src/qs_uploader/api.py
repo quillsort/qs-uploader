@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Optional
@@ -30,11 +31,15 @@ class Api:
         req.add_header("Accept", "application/json")
         if body is not None:
             req.add_header("Content-Type", content_type)
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as res:
-                return json.load(res)
-        except urllib.error.HTTPError as e:
-            raise _error(e) from None
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as res:
+                    return json.load(res)
+            except urllib.error.HTTPError as e:
+                if e.code == 429 and attempt < 3:
+                    time.sleep(_retry_after(e.headers.get("Retry-After"), attempt))
+                    continue
+                raise _error(e) from None
 
     def collect(self, matter: int, source_url: str, custodian: Optional[str] = None) -> dict:
         body = {"source_url": source_url}
@@ -55,3 +60,10 @@ def _error(e: urllib.error.HTTPError) -> UploadError:
     except ValueError:
         err = {}
     return UploadError(e.code, err.get("code", "http_error"), err.get("message", e.reason), err.get("request_id"))
+
+
+def _retry_after(value: Optional[str], attempt: int) -> float:
+    try:
+        return min(max(float(value or ""), 0.0), 120.0)
+    except ValueError:
+        return float(2 ** attempt)

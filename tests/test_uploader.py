@@ -37,6 +37,13 @@ class ApiTest(unittest.TestCase):
                 Api("https://api.example.test/v2", "bad").collect(1, "https://files.example.com/s/x")
         self.assertEqual(e.exception.code, "unauthorized")
 
+    def test_429_is_retried(self):
+        busy = urllib.error.HTTPError("u", 429, "Too Many Requests", {"Retry-After": "3"}, io.BytesIO(b"{}"))
+        with mock.patch("urllib.request.urlopen", side_effect=[busy, ok({"id": "job_b", "status": "processing"})]), \
+                mock.patch("time.sleep") as sleep:
+            self.assertEqual(Api("https://api.example.test/v2", "k").job("job_b")["status"], "processing")
+        sleep.assert_called_once_with(3.0)
+
 
 if __name__ == "__main__":
     unittest.main()
