@@ -1,2 +1,0 @@
-api_base = "https://api.quillsort.com/v2"
-api_key_env = "QS_API_KEY"

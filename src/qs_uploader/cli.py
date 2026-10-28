@@ -15,7 +15,6 @@ from .config import ConfigError, load
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="qs-upload", description=__doc__)
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    p.add_argument("--env", default="staging", help="config/<env>.toml to use (default: staging)")
     sub = p.add_subparsers(dest="command", required=True)
 
     c = sub.add_parser("collect", help="collect from a shared link into a matter")
@@ -34,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args = p.parse_args(argv)
     try:
-        api = Api(*_settings(load(args.env)))
+        api = Api(*_settings(load()))
         if args.command == "collect":
             job = api.collect(args.matter, args.url, args.custodian)
         elif args.command == "import":

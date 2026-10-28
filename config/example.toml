@@ -1,0 +1,5 @@
+# Copy the settings you need into your shell or a local .env (both are ignored by git):
+#
+#   QS_API_KEY   an API key from Settings → API keys (required)
+#   QS_API_BASE  defaults to https://api.quillsort.com/v2
+#   QS_TIMEOUT   seconds, default 30

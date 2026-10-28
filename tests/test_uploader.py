@@ -45,5 +45,11 @@ class ApiTest(unittest.TestCase):
         sleep.assert_called_once_with(3.0)
 
 
+class CliTest(unittest.TestCase):
+    def test_needs_a_key(self):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(cli.main(["collect", "1", "https://files.example.com/s/x"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
