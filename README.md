@@ -26,6 +26,9 @@ qs-upload status job_...
 
 Keys never go in the repository. `config/*.toml` and `.env` are ignored.
 
+Before an import, `qs-upload` checks that the file looks like an EDRM XML 1.x load file. The server does
+the real validation.
+
 Rate-limited requests (`429`) are retried after the time in `Retry-After`. Jobs are polled every 15 s.
 
 ## License

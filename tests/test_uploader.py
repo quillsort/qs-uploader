@@ -6,6 +6,7 @@ from unittest import mock
 
 from qs_uploader import cli
 from qs_uploader.api import Api, UploadError
+from qs_uploader.loadfile import LoadFileError, check_load_file
 
 
 class FakeResponse(io.BytesIO):
@@ -43,6 +44,16 @@ class ApiTest(unittest.TestCase):
                 mock.patch("time.sleep") as sleep:
             self.assertEqual(Api("https://api.example.test/v2", "k").job("job_b")["status"], "processing")
         sleep.assert_called_once_with(3.0)
+
+
+class LoadFileTest(unittest.TestCase):
+    def test_accepts_an_edrm_root(self):
+        check_load_file(b'\xef\xbb\xbf<?xml version="1.0"?>\n<Root MajorVersion="1" MinorVersion="2"><Batch/></Root>')
+
+    def test_rejects_other_files(self):
+        for data in (b"PK\x03\x04", b"<html></html>", b"DOCID,BEGBATES\n"):
+            with self.assertRaises(LoadFileError):
+                check_load_file(data)
 
 
 class CliTest(unittest.TestCase):

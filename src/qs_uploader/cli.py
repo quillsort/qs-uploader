@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .api import Api, UploadError
 from .config import ConfigError, load
+from .loadfile import LoadFileError, check_load_file
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,13 +38,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "collect":
             job = api.collect(args.matter, args.url, args.custodian)
         elif args.command == "import":
-            job = api.import_load_file(args.matter, args.file.read_bytes())
+            xml = args.file.read_bytes()
+            check_load_file(xml)
+            job = api.import_load_file(args.matter, xml)
         else:
             job = api.job(args.job_id)
         _print(job)
         if getattr(args, "wait", False):
             _print(_wait(api, job["job_id"]))
-    except (ConfigError, UploadError, OSError) as e:
+    except (ConfigError, UploadError, LoadFileError, OSError) as e:
         print(f"qs-upload: {e}", file=sys.stderr)
         return 1
     return 0
