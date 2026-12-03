@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-DEFAULT_BASE = "https://api-staging.quillsort.com/v2"
+DEFAULT_BASE = "https://api.quillsort.com/v2"
 
 
 @dataclass

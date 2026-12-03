@@ -4,7 +4,7 @@
 or later and nothing else, so it runs on litigation-support workstations where installing packages is
 hard.
 
-> Collections and imports are in development and only available on staging.
+> Collections and imports are in beta.
 
 ```bash
 pip install "git+https://github.com/quillsort/qs-uploader"
